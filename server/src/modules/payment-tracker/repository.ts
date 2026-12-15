@@ -19,7 +19,7 @@ const trackerListSelect = {
   totalAmount: true,
   paidAmount: true,
   pendingAmount: true,
-  customer: { select: { id: true, customerName: true, mobile: true } },
+  customer: { select: { id: true, customerName: true, mobile: true, whatsapp: true } },
   // Event name/type live on the linked enquiry — Order has no event name column of its own.
   enquiry: { select: { eventName: true, eventType: { select: { eventName: true } } } },
   paymentTracker: { select: { id: true, paymentStatus: true, statusManual: true, remarks: true } },
@@ -31,7 +31,7 @@ const trackerDetailSelect = {
   updatedAt: true,
   // Widens (never narrows) trackerListSelect's customer so the detail response stays assignable to
   // the list row. Mobile is required by §View Payment Details.
-  customer: { select: { id: true, customerName: true, mobile: true, email: true } },
+  customer: { select: { id: true, customerName: true, mobile: true, whatsapp: true, email: true } },
   coordinator: { select: { id: true, fullName: true } },
   // §Actions "Payment History" — the receipts behind the Collected figure, newest first.
   payments: {

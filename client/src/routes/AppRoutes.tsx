@@ -12,6 +12,7 @@ import EnquiryDetailPage from '../pages/enquiries/EnquiryDetailPage';
 import EnquiryFormPage from '../pages/enquiries/EnquiryFormPage';
 import EnquiryListPage from '../pages/enquiries/EnquiryListPage';
 import MastersPage from '../pages/masters/MastersPage';
+import MessagesPage from '../pages/messages/MessagesPage';
 import OrderDetailPage from '../pages/orders/OrderDetailPage';
 import OrderListPage from '../pages/orders/OrderListPage';
 import InvoicePage from '../pages/payment-tracker/InvoicePage';
@@ -73,6 +74,8 @@ export const router = createBrowserRouter(
               print view of the same order, so it stays nested under the tracker's route. */}
           <Route path="/payment-tracker/:id/invoice" element={<InvoicePage />} />
           <Route path="/payment-tracker/:id" element={<PaymentTrackerDetailPage />} />
+
+          <Route path="/messages" element={<MessagesPage />} />
 
           <Route path="/calendar" element={<CalendarPage />} />
 

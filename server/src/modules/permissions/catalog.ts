@@ -26,6 +26,7 @@ export const ModuleName = {
   MASTERS: 'MASTERS',
   SETTINGS: 'SETTINGS',
   AUDIT_LOG: 'AUDIT_LOG',
+  MESSAGES: 'MESSAGES',
 } as const;
 
 export type ModuleName = (typeof ModuleName)[keyof typeof ModuleName];
@@ -47,6 +48,8 @@ export type PermissionAction =
   | 'canCancel'
   | 'canCompleteEvent'
   | 'canUpdateChecklist'
+  // Messages: send WhatsApp messages to clients.
+  | 'canSend'
   // Dashboard: the Reports tab's order and expense graphs.
   | 'canViewReports'
   // Reports page: one per tab, so each report can be granted on its own.
@@ -229,6 +232,15 @@ export const PERMISSION_CATALOG: PermissionModuleDefinition[] = [
     // the page (canExport). Read-only by design — the log is written by the other modules as they
     // act, never edited or deleted from here.
     actions: [VIEW, EXPORT],
+  },
+  {
+    module: ModuleName.MESSAGES,
+    label: 'Messages',
+    description: 'WhatsApp messages to clients, message templates and the send history',
+    // Enforced by: modules/messages/routes.ts. canSend sends to clients (the payment and quotation
+    // purposes additionally need Payments / Quotations View + Print, since the message carries the
+    // invoice or quotation PDF); canEdit manages the templates; View shows the history.
+    actions: [VIEW, { key: 'canSend', label: 'Send Messages' }, { key: 'canEdit', label: 'Manage Templates' }],
   },
 ];
 

@@ -30,7 +30,7 @@ export interface PaymentTrackerRecord {
   paidAmount: string;
   /** Balance = budget − collected, maintained server-side. */
   pendingAmount: string;
-  customer: { id: number; customerName: string; mobile: string | null };
+  customer: { id: number; customerName: string; mobile: string | null; whatsapp: string | null };
   enquiry: { eventName: string | null; eventType: { eventName: string } } | null;
   paymentTracker: PaymentTrackerStatusInfo | null;
 }
@@ -52,7 +52,7 @@ export interface PaymentTrackerDetail extends PaymentTrackerRecord {
   updatedAt: string;
   // Widens PaymentTrackerRecord's customer rather than replacing it — the detail endpoint returns
   // a superset (see trackerDetailSelect).
-  customer: { id: number; customerName: string; mobile: string | null; email: string | null };
+  customer: { id: number; customerName: string; mobile: string | null; whatsapp: string | null; email: string | null };
   coordinator: { id: number; fullName: string } | null;
   payments: PaymentTrackerPayment[];
   /** Sum of the ADVANCE receipts, for §Financial Summary. */

@@ -17,6 +17,7 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import PeopleIcon from '@mui/icons-material/People';
 import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import SettingsIcon from '@mui/icons-material/Settings';
 import CloseIcon from '@mui/icons-material/Close';
@@ -137,6 +138,9 @@ interface NavSection {
   items: NavItem[];
 }
 
+// The Messages page opens for anyone who may send or view the history; the tabs inside narrow it further.
+const MESSAGE_ACTIONS: readonly PermissionAction[] = ['canView', 'canSend'];
+
 const NAV_SECTIONS: NavSection[] = [
   {
     items: [
@@ -151,6 +155,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: 'Quotations', path: '/quotations', icon: <RequestQuoteIcon />, module: 'QUOTATIONS' },
       { label: 'Orders', path: '/orders', icon: <Inventory2Icon />, module: 'ORDERS' },
       { label: 'Payment Tracker', path: '/payment-tracker', icon: <PaymentsIcon />, module: 'PAYMENTS' },
+      { label: 'Messages', path: '/messages', icon: <WhatsAppIcon />, module: 'MESSAGES', anyOf: MESSAGE_ACTIONS },
     ],
   },
   // Rent is its own section, not part of OPERATIONS: it shares no data with the enquiry-to-order

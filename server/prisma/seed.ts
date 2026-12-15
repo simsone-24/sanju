@@ -121,6 +121,13 @@ const PERMISSION_MATRIX: Record<ModuleName, Record<GroupName, PermissionSpec>> =
     'Event Coordinator': 'No Access',
     Accountant: 'No Access',
   },
+  MESSAGES: {
+    'Super Admin': 'All',
+    Manager: 'All',
+    'Sales Executive': 'No Access',
+    'Event Coordinator': 'No Access',
+    Accountant: ['canView', 'canSend'],
+  },
   // The audit trail names every user's actions, so it is administrator-only by default; other groups
   // can be granted it from Masters → User Groups.
   AUDIT_LOG: {

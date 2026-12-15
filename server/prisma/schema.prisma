@@ -117,6 +117,19 @@ enum PaymentTrackerStatus {
   FULLY_PAID
 }
 
+// WhatsApp messaging ("Messages" module). The purpose fixes which document is attached and which
+// variables the Meta template receives (see modules/messages/types.ts MESSAGE_PURPOSES).
+enum MessagePurpose {
+  PAYMENT_PENDING
+  PAYMENT_COMPLETED
+  QUOTATION
+}
+
+enum MessageStatus {
+  SENT
+  FAILED
+}
+
 enum TaskCategory {
   PLANNING
   EXECUTION
@@ -275,6 +288,9 @@ model Company {
   rentPayments      RentPayment[]
   expenseCategories ExpenseCategory[]
   expenses          Expense[]
+  messageTemplates  MessageTemplate[]
+  messageLogs       MessageLog[]
+  whatsappSetting   WhatsappSetting?
 
   @@map("companies")
 }
@@ -375,6 +391,7 @@ model User {
   stockReturnsCreated   StockReturn[]            @relation("StockReturnCreatedBy")
   rentPaymentsReceived  RentPayment[]            @relation("RentPaymentReceivedBy")
   expensesCreated       Expense[]                @relation("ExpenseCreatedBy")
+  messagesSent          MessageLog[]             @relation("MessageSentBy")
   managedEnquiries      Enquiry[]                @relation("EnquiryEventManager")
 
   @@index([mobile])
@@ -403,10 +420,11 @@ model Customer {
   updatedAt    DateTime       @updatedAt @map("updated_at")
   deletedAt    DateTime?      @map("deleted_at")
 
-  company    Company     @relation(fields: [companyId], references: [id])
-  enquiries  Enquiry[]
-  quotations Quotation[]
-  orders     Order[]
+  company     Company      @relation(fields: [companyId], references: [id])
+  enquiries   Enquiry[]
+  quotations  Quotation[]
+  orders      Order[]
+  messageLogs MessageLog[]
 
   @@index([mobile])
   @@index([customerName])
@@ -622,6 +640,7 @@ model Quotation {
   sections    QuotationSection[]
   images      QuotationImage[]
   orders      Order[]            @relation("OrderApprovedQuotation")
+  messageLogs MessageLog[]
 
   // Enquiry-sourced quotations are versioned (revisions) — the unique pair prevents duplicate
   // versions. MySQL treats NULL enquiry_id as distinct, so non-enquiry quotations (always version 1)
@@ -746,6 +765,7 @@ model Order {
   tasks             OrderTask[]
   taskGroups        TaskGroup[]
   documents         OrderDocument[]
+  messageLogs       MessageLog[]
   // Quotations created from this order (revised/additional quotes) — the reverse of
   // Quotation.sourceOrder. Distinct from `quotation` above, which is the approved quote the order
   // was converted from.
@@ -1152,6 +1172,91 @@ model ActivityLog {
 
   @@index([module, referenceId])
   @@map("activity_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Messages (WhatsApp Cloud API)
+// ---------------------------------------------------------------------------
+
+// Meta WhatsApp Cloud API connection, one row per company, edited from the Messages page. The access
+// token is a credential, so it is stored encrypted (see utils/secretCrypto.ts) and is never returned
+// by the API — the settings screen only learns that one is saved.
+model WhatsappSetting {
+  id                   Int       @id @default(autoincrement())
+  companyId            Int       @unique @map("company_id")
+  phoneNumberId        String    @map("phone_number_id")
+  accessTokenEncrypted String    @map("access_token_encrypted") @db.Text
+  apiVersion           String    @default("v21.0") @map("api_version")
+  // Prefixed to 10-digit numbers that were saved without a country code.
+  defaultCountryCode   String    @default("91") @map("default_country_code")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  deletedAt            DateTime? @map("deleted_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@map("whatsapp_settings")
+}
+
+// A business-initiated WhatsApp message must use a template approved in Meta Business Manager, so
+// staff never type free text: each row here points at one approved template and carries a copy of
+// its body for preview. Credentials are deliberately not stored here — they live in environment
+// variables.
+model MessageTemplate {
+  id               Int            @id @default(autoincrement())
+  companyId        Int            @map("company_id")
+  purpose          MessagePurpose
+  title            String
+  // Exact template name as approved in Meta (lower-case letters, digits, underscores).
+  metaTemplateName String         @map("meta_template_name")
+  languageCode     String         @default("en") @map("language_code")
+  // Body text as approved, with positional {{1}}, {{2}}... placeholders; used for the preview only.
+  bodyText         String         @map("body_text") @db.Text
+  isActive         Boolean        @default(true) @map("is_active")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
+
+  company  Company      @relation(fields: [companyId], references: [id])
+  messages MessageLog[]
+
+  @@index([companyId, purpose])
+  @@map("message_templates")
+}
+
+// One row per recipient per send attempt — the Messages module's history, and the source for the
+// duplicate-send guard. The customer's number is copied here (not joined) because the log must keep
+// showing the number the message actually went to after the customer record is edited.
+model MessageLog {
+  id                Int            @id @default(autoincrement())
+  companyId         Int            @map("company_id")
+  purpose           MessagePurpose
+  templateId        Int            @map("template_id")
+  orderId           Int?           @map("order_id")
+  quotationId       Int?           @map("quotation_id")
+  customerId        Int?           @map("customer_id")
+  recipientName     String?        @map("recipient_name")
+  recipientPhone    String         @map("recipient_phone")
+  status            MessageStatus
+  providerMessageId String?        @map("provider_message_id")
+  errorMessage      String?        @map("error_message") @db.Text
+  sentById          Int?           @map("sent_by_id")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  deletedAt         DateTime?      @map("deleted_at")
+
+  company   Company         @relation(fields: [companyId], references: [id])
+  template  MessageTemplate @relation(fields: [templateId], references: [id])
+  order     Order?          @relation(fields: [orderId], references: [id])
+  quotation Quotation?      @relation(fields: [quotationId], references: [id])
+  customer  Customer?       @relation(fields: [customerId], references: [id])
+  sentBy    User?           @relation("MessageSentBy", fields: [sentById], references: [id])
+
+  @@index([companyId, createdAt])
+  @@index([purpose, orderId])
+  @@index([purpose, quotationId])
+  @@index([status])
+  @@map("message_logs")
 }
 
 // ---------------------------------------------------------------------------

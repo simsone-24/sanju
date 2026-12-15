@@ -287,6 +287,15 @@ export function listNonEnquiryQuotations(params: ListQuotationsParams) {
   return prisma.quotation.findMany({ where, select: quotationBaseSelect, orderBy: { createdAt: 'desc' } });
 }
 
+// Several quotations at once, with the recipient fields buildSnapshot reads — used by the Messages
+// module to resolve who each selected quotation is addressed to.
+export function findQuotationsByIds(companyId: number, ids: number[], client: PrismaClientOrTx = prisma) {
+  return client.quotation.findMany({
+    where: { companyId, id: { in: ids }, deletedAt: null },
+    select: quotationBaseSelect,
+  });
+}
+
 export function findQuotationById(companyId: number, id: number, client: PrismaClientOrTx = prisma) {
   return client.quotation.findFirst({
     where: { id, deletedAt: null, companyId },

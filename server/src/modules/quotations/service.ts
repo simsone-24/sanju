@@ -60,7 +60,7 @@ function sumLines(items: { amount: number }[], sections: QuotationSectionInput[]
 
 // Resolve the recipient from whichever source the quotation came from — the single place that
 // encodes the "customer of a quotation" rule across all four sources.
-function buildSnapshot(record: QuotationBaseRecord): CustomerSnapshot {
+export function buildSnapshot(record: QuotationBaseRecord): CustomerSnapshot {
   switch (record.source) {
     case QuotationSource.ENQUIRY: {
       const customer = record.enquiry?.customer;

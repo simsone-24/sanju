@@ -5,6 +5,7 @@ export const ROUTES = {
   quotations: '/quotations',
   orders: '/orders',
   paymentTracker: '/payment-tracker',
+  messages: '/messages',
   calendar: '/calendar',
   // Rent — a standalone workflow, not part of the enquiry-to-order chain ("md files/Stock/stock.md" §1).
   rent: '/rent',

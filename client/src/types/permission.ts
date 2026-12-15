@@ -15,7 +15,8 @@ export type ModuleName =
   | 'REPORTS'
   | 'MASTERS'
   | 'SETTINGS'
-  | 'AUDIT_LOG';
+  | 'AUDIT_LOG'
+  | 'MESSAGES';
 
 export type PermissionAction =
   | 'canView'
@@ -31,6 +32,8 @@ export type PermissionAction =
   | 'canCancel'
   | 'canCompleteEvent'
   | 'canUpdateChecklist'
+  // Messages: send WhatsApp messages to clients.
+  | 'canSend'
   // Dashboard: the Reports tab's order and expense graphs.
   | 'canViewReports'
   // Reports page: one per tab.

@@ -125,6 +125,12 @@ const STOCK_OUT_STATUS_CONFIG: Record<string, StatusConfigEntry> = {
   CANCELLED: { label: 'Cancelled', color: 'default' },
 };
 
+// WhatsApp send outcome (Messages history).
+const MESSAGE_STATUS_CONFIG: Record<string, StatusConfigEntry> = {
+  SENT: { label: 'Sent', color: 'success' },
+  FAILED: { label: 'Failed', color: 'error' },
+};
+
 const STATUS_CONFIG_BY_TYPE = {
   enquiry: ENQUIRY_STATUS_CONFIG,
   quotation: QUOTATION_STATUS_CONFIG,
@@ -138,6 +144,7 @@ const STATUS_CONFIG_BY_TYPE = {
   rentReturn: RENT_RETURN_STATUS_CONFIG,
   rentPayment: RENT_PAYMENT_STATUS_CONFIG,
   stockOut: STOCK_OUT_STATUS_CONFIG,
+  message: MESSAGE_STATUS_CONFIG,
 } as const;
 
 export type PaymentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'OVERDUE';
